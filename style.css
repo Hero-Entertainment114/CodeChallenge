@@ -1,0 +1,147 @@
+:root {
+  --bg: #0b1020;
+  --card: #121a33;
+  --text: #e8ecff;
+  --muted: #9aa5cc;
+  --accent: #6ea8fe;
+  --ok: #50d890;
+  --warn: #ffcc66;
+  --bad: #ff7b7b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(circle at top, #1a2655, var(--bg));
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header,
+footer {
+  text-align: center;
+  padding: 1rem;
+}
+
+main {
+  width: min(1100px, 92vw);
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+}
+
+.card {
+  background: color-mix(in oklab, var(--card), black 8%);
+  border: 1px solid #273665;
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.player-card .row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+input,
+select,
+button {
+  border-radius: 10px;
+  border: 1px solid #3c4e87;
+  background: #101830;
+  color: var(--text);
+  padding: 0.55rem 0.75rem;
+}
+
+button {
+  cursor: pointer;
+  background: linear-gradient(180deg, #365dc9, #28489d);
+  border: none;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.controls label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.panel {
+  margin-top: 1rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed #344577;
+}
+
+.hidden {
+  display: none;
+}
+
+.cipher {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #0a1126;
+  border: 1px solid #2f3f72;
+  border-radius: 8px;
+  padding: 0.7rem;
+  white-space: pre-wrap;
+}
+
+.meta,
+small,
+footer p {
+  color: var(--muted);
+}
+
+.answer-box {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.answer-box input {
+  flex: 1;
+}
+
+.feedback.success {
+  color: var(--ok);
+}
+
+.feedback.warning {
+  color: var(--warn);
+}
+
+.feedback.error {
+  color: var(--bad);
+}
+
+.leaderboard {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+@media (max-width: 500px) {
+  .answer-box {
+    flex-direction: column;
+  }
+}

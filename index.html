@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mật Thư AI Arena</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>🔐 Mật Thư AI Arena</h1>
+      <p>Tạo và giải mật thư nhiều lớp theo độ khó: Dễ, Trung bình, Khó.</p>
+    </header>
+
+    <main>
+      <section class="player-card card">
+        <h2>Người chơi</h2>
+        <div class="row">
+          <label for="playerName">Tên:</label>
+          <input id="playerName" type="text" placeholder="Nhập tên người chơi" maxlength="30" />
+        </div>
+        <small>Điểm số sẽ được lưu cục bộ trên trình duyệt của bạn.</small>
+      </section>
+
+      <section class="game-layout">
+        <article class="card">
+          <h2>Khu vực Thi đấu (có tính điểm)</h2>
+          <div class="controls">
+            <label>
+              Mức độ
+              <select id="challengeDifficulty">
+                <option value="easy">Dễ</option>
+                <option value="medium">Trung bình</option>
+                <option value="hard">Khó</option>
+              </select>
+            </label>
+            <button id="generateChallengeBtn">AI tạo thử thách mới</button>
+          </div>
+
+          <div id="challengePanel" class="panel hidden">
+            <h3>🔎 Mật thư</h3>
+            <p id="challengeCipherText" class="cipher"></p>
+            <details>
+              <summary>Gợi ý (không trừ điểm)</summary>
+              <ul id="challengeHints"></ul>
+            </details>
+            <p class="meta" id="challengeMeta"></p>
+
+            <div class="answer-box">
+              <input id="challengeAnswerInput" type="text" placeholder="Nhập đáp án đã giải" />
+              <button id="submitChallengeBtn">Nộp đáp án</button>
+            </div>
+            <p id="challengeFeedback" class="feedback"></p>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Khu vực Luyện tập (không tính điểm)</h2>
+          <div class="controls">
+            <label>
+              Mức độ
+              <select id="practiceDifficulty">
+                <option value="easy">Dễ</option>
+                <option value="medium">Trung bình</option>
+                <option value="hard">Khó</option>
+              </select>
+            </label>
+            <button id="generatePracticeBtn">AI tạo bài luyện tập</button>
+          </div>
+
+          <div id="practicePanel" class="panel hidden">
+            <h3>🧪 Mật thư luyện tập</h3>
+            <p id="practiceCipherText" class="cipher"></p>
+            <details>
+              <summary>Gợi ý</summary>
+              <ul id="practiceHints"></ul>
+            </details>
+            <p class="meta" id="practiceMeta"></p>
+
+            <div class="answer-box">
+              <input id="practiceAnswerInput" type="text" placeholder="Nhập đáp án đã giải" />
+              <button id="submitPracticeBtn">Kiểm tra</button>
+            </div>
+            <p id="practiceFeedback" class="feedback"></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="card leaderboard-card">
+        <h2>🏆 Bảng xếp hạng Top 10</h2>
+        <ol id="leaderboardList" class="leaderboard"></ol>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Cơ chế điểm: Điểm cơ bản theo mức độ + thưởng thời gian - phạt số lần nhập sai.
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
