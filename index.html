@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đối Thơ AI</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --muted: #9ca3af;
+        --text: #f9fafb;
+        --primary: #22d3ee;
+        --danger: #fb7185;
+        --ok: #34d399;
+        --border: #1f2937;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+          sans-serif;
+        background: radial-gradient(circle at top, #1e293b, #0b1120 55%);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .app {
+        width: min(1080px, 100%);
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 16px;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--card) 95%, black);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .title {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .chip {
+        background: #0b1220;
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .grid {
+        margin-top: 14px;
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      input,
+      textarea,
+      button {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #0a101d;
+        color: var(--text);
+        padding: 11px 12px;
+        font-size: 15px;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 88px;
+      }
+
+      button {
+        cursor: pointer;
+        background: linear-gradient(120deg, #0891b2, #0284c7);
+        border: none;
+        font-weight: 600;
+      }
+
+      button.secondary {
+        background: #111827;
+        border: 1px solid var(--border);
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .row > * {
+        flex: 1;
+      }
+
+      .ai-line {
+        background: #0a1222;
+        border: 1px dashed #334155;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .status {
+        margin-top: 8px;
+        border-left: 3px solid var(--primary);
+        background: #0a1222;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        white-space: pre-line;
+      }
+
+      .status.fail {
+        border-left-color: var(--danger);
+      }
+
+      .status.ok {
+        border-left-color: var(--ok);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid #1f2937;
+        padding: 9px 4px;
+        font-size: 14px;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="panel">
+        <div class="title">
+          <h1>🎭 Đối Thơ AI</h1>
+          <div class="chip" id="gameState">Sẵn sàng</div>
+        </div>
+        <p class="meta" style="margin-top: 8px">
+          AI ra 1 câu, bạn đối lại. Đúng tất cả luật: <b>âm, vần, nhịp, cấu trúc, số từ</b> thì +1 điểm.
+          Sai 2 lần sẽ dừng bài thi.
+        </p>
+
+        <div class="grid">
+          <div>
+            <label for="playerName">Tên thí sinh</label>
+            <input id="playerName" maxlength="24" placeholder="Nhập tên..." />
+          </div>
+
+          <div>
+            <label for="apiKey">OpenAI API key (tuỳ chọn)</label>
+            <input id="apiKey" type="password" placeholder="Nếu trống sẽ dùng câu AI mẫu nội bộ" />
+          </div>
+
+          <div class="row">
+            <button id="startBtn">Bắt đầu thi</button>
+            <button id="newLineBtn" class="secondary">Đổi câu AI</button>
+          </div>
+
+          <div>
+            <label>Câu AI</label>
+            <div id="aiLine" class="ai-line">Nhấn "Bắt đầu thi" để nhận câu.</div>
+          </div>
+
+          <div>
+            <label for="playerLine">Câu đối của bạn</label>
+            <textarea id="playerLine" placeholder="Ví dụ: Trăng soi ngõ nhỏ gió lay cành..."></textarea>
+          </div>
+
+          <div class="row">
+            <button id="checkBtn">Nộp câu đối</button>
+            <button id="saveBtn" class="secondary">Lưu điểm</button>
+          </div>
+
+          <div id="feedback" class="status">Chưa có kết quả.</div>
+          <p class="meta">Điểm: <b id="score">0</b> | Sai: <b id="misses">0</b>/2</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>🏆 Bảng xếp hạng realtime</h2>
+        <p class="small" style="margin-top: 6px">
+          Đồng bộ theo thời gian thực giữa các tab qua <code>BroadcastChannel</code> + <code>localStorage</code>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tên</th>
+              <th>Điểm</th>
+              <th>Thời gian</th>
+            </tr>
+          </thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      const el = {
+        playerName: document.getElementById("playerName"),
+        apiKey: document.getElementById("apiKey"),
+        startBtn: document.getElementById("startBtn"),
+        newLineBtn: document.getElementById("newLineBtn"),
+        checkBtn: document.getElementById("checkBtn"),
+        saveBtn: document.getElementById("saveBtn"),
+        aiLine: document.getElementById("aiLine"),
+        playerLine: document.getElementById("playerLine"),
+        feedback: document.getElementById("feedback"),
+        score: document.getElementById("score"),
+        misses: document.getElementById("misses"),
+        gameState: document.getElementById("gameState"),
+        rankBody: document.getElementById("rankBody")
+      };
+
+      const FALLBACK_LINES = [
+        "Trăng rơi cuối bến đợi người sang.",
+        "Gió mỏng qua thềm lay bóng lá.",
+        "Mưa chạm hiên nhà ngân tiếng nhớ.",
+        "Đêm vắng chuông chùa rung một nhịp.",
+        "Sông chở mây chiều trôi lặng lẽ."
+      ];
+
+      const state = {
+        score: 0,
+        misses: 0,
+        started: false,
+        currentAiLine: ""
+      };
+
+      const channel = "BroadcastChannel" in window ? new BroadcastChannel("tho-ai-ranking") : null;
+      const RANK_KEY = "tho_ai_ranking_v1";
+
+      function normalizeText(t) {
+        return t
+          .trim()
+          .toLowerCase()
+          .replace(/[“”"']/g, "")
+          .replace(/[!?;:]/g, ".")
+          .replace(/\s+/g, " ");
+      }
+
+      function tokenizeWords(t) {
+        return normalizeText(t)
+          .replace(/[.,]/g, "")
+          .split(" ")
+          .filter(Boolean);
+      }
+
+      function stripVietnameseTone(char) {
+        const map = {
+          á: "a", à: "a", ả: "a", ã: "a", ạ: "a", ă: "a", ắ: "a", ằ: "a", ẳ: "a", ẵ: "a", ặ: "a", â: "a", ấ: "a", ầ: "a", ẩ: "a", ẫ: "a", ậ: "a",
+          é: "e", è: "e", ẻ: "e", ẽ: "e", ẹ: "e", ê: "e", ế: "e", ề: "e", ể: "e", ễ: "e", ệ: "e",
+          í: "i", ì: "i", ỉ: "i", ĩ: "i", ị: "i",
+          ó: "o", ò: "o", ỏ: "o", õ: "o", ọ: "o", ô: "o", ố: "o", ồ: "o", ổ: "o", ỗ: "o", ộ: "o", ơ: "o", ớ: "o", ờ: "o", ở: "o", ỡ: "o", ợ: "o",
+          ú: "u", ù: "u", ủ: "u", ũ: "u", ụ: "u", ư: "u", ứ: "u", ừ: "u", ử: "u", ữ: "u", ự: "u",
+          ý: "y", ỳ: "y", ỷ: "y", ỹ: "y", ỵ: "y",
+          đ: "d"
+        };
+        return map[char] || char;
+      }
+
+      function isBangTone(word) {
+        const bangChars = "aăâeêioôơuưyàằầèềìòồờùừỳáắấéếíóốớúứý";
+        const chars = [...word.toLowerCase()];
+        for (const ch of chars) {
+          if ("ảãạẳẵặẩẫậẻẽẹểễệỉĩịỏõọổỗộởỡợủũụửữựỷỹỵ".includes(ch)) return false;
+          if (bangChars.includes(ch)) return true;
+        }
+        return true;
+      }
+
+      function rhymeTail(word) {
+        const plain = [...word.toLowerCase()].map(stripVietnameseTone).join("");
+        const m = plain.match(/[aeiouy][a-z]*$/);
+        return m ? m[0] : plain;
+      }
+
+      function punctuationPattern(line) {
+        const clean = normalizeText(line);
+        return clean.split("").filter((c) => ".,".includes(c)).join("");
+      }
+
+      function rhythmPattern(line) {
+        const parts = normalizeText(line)
+          .split(/[.,]/)
+          .map((part) => tokenizeWords(part).length)
+          .filter((n) => n > 0);
+        return parts.join("-");
+      }
+
+      function evaluateResponse(aiLine, playerLine) {
+        const aiWords = tokenizeWords(aiLine);
+        const plWords = tokenizeWords(playerLine);
+        const checks = [];
+
+        checks.push({
+          name: "Số từ",
+          ok: aiWords.length === plWords.length,
+          detail: `${plWords.length}/${aiWords.length} từ`
+        });
+
+        checks.push({
+          name: "Cấu trúc câu",
+          ok: punctuationPattern(aiLine) === punctuationPattern(playerLine),
+          detail: `Mẫu dấu câu: ${punctuationPattern(playerLine) || "(không dấu)"}`
+        });
+
+        checks.push({
+          name: "Nhịp",
+          ok: rhythmPattern(aiLine) === rhythmPattern(playerLine),
+          detail: `Nhịp bạn: ${rhythmPattern(playerLine) || "-"}`
+        });
+
+        const aiLast = aiWords[aiWords.length - 1] || "";
+        const plLast = plWords[plWords.length - 1] || "";
+        checks.push({
+          name: "Vần cuối",
+          ok: rhymeTail(aiLast) === rhymeTail(plLast),
+          detail: `Vần AI: ${rhymeTail(aiLast)} | Vần bạn: ${rhymeTail(plLast)}`
+        });
+
+        const minLen = Math.min(aiWords.length, plWords.length);
+        let oppositeToneCount = 0;
+        for (let i = 0; i < minLen; i += 1) {
+          if (isBangTone(aiWords[i]) !== isBangTone(plWords[i])) oppositeToneCount += 1;
+        }
+        const toneRatio = minLen === 0 ? 0 : oppositeToneCount / minLen;
+        checks.push({
+          name: "Âm (bằng/trắc đối)",
+          ok: toneRatio >= 0.6,
+          detail: `${oppositeToneCount}/${minLen} vị trí đối âm (${Math.round(toneRatio * 100)}%)`
+        });
+
+        const ok = checks.every((c) => c.ok);
+        return { ok, checks };
+      }
+
+      async function fetchAiLine() {
+        const key = el.apiKey.value.trim();
+        if (!key) return FALLBACK_LINES[Math.floor(Math.random() * FALLBACK_LINES.length)];
+
+        try {
+          const res = await fetch("https://api.openai.com/v1/responses", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model: "gpt-4.1-mini",
+              input:
+                "Hãy tạo đúng 1 câu thơ tiếng Việt dài 6-8 từ, có dấu câu kết thúc, nhã nhặn và dễ đối. Chỉ trả về đúng câu thơ.",
+              max_output_tokens: 60
+            })
+          });
+
+          if (!res.ok) throw new Error("API error");
+          const data = await res.json();
+          const text = (data.output_text || "").trim();
+          if (text) return text.replace(/\n/g, " ").trim();
+        } catch {
+          // fallback silently
+        }
+        return FALLBACK_LINES[Math.floor(Math.random() * FALLBACK_LINES.length)];
+      }
+
+      function updateScoreView() {
+        el.score.textContent = String(state.score);
+        el.misses.textContent = String(state.misses);
+        el.gameState.textContent = !state.started
+          ? "Sẵn sàng"
+          : state.misses >= 2
+            ? "Đã kết thúc"
+            : "Đang thi";
+      }
+
+      function setFeedback(text, type = "") {
+        el.feedback.className = `status ${type}`.trim();
+        el.feedback.textContent = text;
+      }
+
+      function loadRanking() {
+        try {
+          return JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRanking(rows) {
+        localStorage.setItem(RANK_KEY, JSON.stringify(rows));
+        if (channel) channel.postMessage({ type: "ranking-updated" });
+      }
+
+      function renderRanking() {
+        const rows = loadRanking()
+          .sort((a, b) => b.score - a.score || new Date(a.time) - new Date(b.time))
+          .slice(0, 20);
+
+        el.rankBody.innerHTML = rows
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.name}</td>
+            <td>${r.score}</td>
+            <td>${new Date(r.time).toLocaleString("vi-VN")}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      async function nextAiLine() {
+        state.currentAiLine = await fetchAiLine();
+        el.aiLine.textContent = state.currentAiLine;
+      }
+
+      el.startBtn.addEventListener("click", async () => {
+        if (!el.playerName.value.trim()) {
+          setFeedback("Bạn cần nhập tên trước khi bắt đầu.", "fail");
+          return;
+        }
+        state.score = 0;
+        state.misses = 0;
+        state.started = true;
+        el.playerLine.value = "";
+        await nextAiLine();
+        updateScoreView();
+        setFeedback("Bài thi bắt đầu! Hãy đối câu thật chỉnh.", "ok");
+      });
+
+      el.newLineBtn.addEventListener("click", async () => {
+        if (!state.started || state.misses >= 2) return;
+        await nextAiLine();
+        setFeedback("Đã đổi câu AI.");
+      });
+
+      el.checkBtn.addEventListener("click", async () => {
+        if (!state.started) {
+          setFeedback("Bạn chưa bắt đầu thi.", "fail");
+          return;
+        }
+        if (state.misses >= 2) {
+          setFeedback("Bài thi đã dừng vì sai 2 lần. Hãy lưu điểm hoặc thi lại.", "fail");
+          return;
+        }
+        const line = el.playerLine.value.trim();
+        if (!line) {
+          setFeedback("Bạn chưa nhập câu đối.", "fail");
+          return;
+        }
+
+        const result = evaluateResponse(state.currentAiLine, line);
+        const detail = result.checks.map((c) => `${c.ok ? "✅" : "❌"} ${c.name}: ${c.detail}`).join("\n");
+
+        if (result.ok) {
+          state.score += 1;
+          await nextAiLine();
+          el.playerLine.value = "";
+          setFeedback(`ĐỐI CHUẨN! +1 điểm\n${detail}`, "ok");
+        } else {
+          state.misses += 1;
+          if (state.misses >= 2) {
+            state.started = false;
+            setFeedback(`Sai lần ${state.misses}/2. Kết thúc bài thi.\n${detail}`, "fail");
+          } else {
+            setFeedback(`Sai lần ${state.misses}/2. Hãy thử lại.\n${detail}`, "fail");
+          }
+        }
+        updateScoreView();
+      });
+
+      el.saveBtn.addEventListener("click", () => {
+        const name = el.playerName.value.trim();
+        if (!name) {
+          setFeedback("Không thể lưu điểm nếu chưa có tên.", "fail");
+          return;
+        }
+        const rows = loadRanking();
+        rows.push({
+          name,
+          score: state.score,
+          time: new Date().toISOString()
+        });
+        saveRanking(rows);
+        renderRanking();
+        setFeedback("Đã lưu điểm vào bảng xếp hạng realtime.", "ok");
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === RANK_KEY) renderRanking();
+      });
+
+      if (channel) {
+        channel.onmessage = (event) => {
+          if (event.data?.type === "ranking-updated") renderRanking();
+        };
+      }
+
+      renderRanking();
+      updateScoreView();
+    </script>
+  </body>
+</html>
